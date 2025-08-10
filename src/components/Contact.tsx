@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Mail, Phone, MapPin, Github, Send, CheckCircle } from "lucide-react";
+import { Mail, Phone, MapPin, Github, Send, CheckCircle, AlertCircle } from "lucide-react";
+import emailjs from "@emailjs/browser";
 
 const Contact = () => {
 	const [formData, setFormData] = useState({
@@ -8,14 +9,41 @@ const Contact = () => {
 		message: "",
 	});
 	const [isSubmitted, setIsSubmitted] = useState(false);
+	const [isLoading, setIsLoading] = useState(false);
+	const [error, setError] = useState("");
 
-	const handleSubmit = (e: React.FormEvent) => {
+	// EmailJS configuration
+	const EMAILJS_SERVICE_ID = "service_tako0w0skw";
+	const EMAILJS_TEMPLATE_ID = "template_uwbd70i";
+	const EMAILJS_PUBLIC_KEY = "M4CYGh2c4sHdpCiRI";
+
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		// Here you would typically handle form submission
-		console.log("Form submitted:", formData);
-		setIsSubmitted(true);
-		setTimeout(() => setIsSubmitted(false), 3000);
-		setFormData({ name: "", email: "", message: "" });
+		setIsLoading(true);
+		setError("");
+
+		try {
+			// Send email using EmailJS
+			const result = await emailjs.send(
+				EMAILJS_SERVICE_ID,
+				EMAILJS_TEMPLATE_ID,
+				{
+					from_name: formData.name,
+					from_email: formData.email,
+					message: formData.message,
+				},
+				EMAILJS_PUBLIC_KEY
+			);
+
+			setIsSubmitted(true);
+			setFormData({ name: "", email: "", message: "" });
+			setTimeout(() => setIsSubmitted(false), 5000);
+		} catch (error) {
+			console.error("Email sending failed:", error);
+			setError("Failed to send message. Please try again or contact me directly.");
+		} finally {
+			setIsLoading(false);
+		}
 	};
 
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -151,6 +179,13 @@ const Contact = () => {
 							</div>
 						)}
 
+						{error && (
+							<div className='mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center space-x-2'>
+								<AlertCircle className='h-5 w-5 text-red-600 dark:text-red-400' />
+								<span className='text-red-700 dark:text-red-300'>{error}</span>
+							</div>
+						)}
+
 						<form onSubmit={handleSubmit} className='space-y-6'>
 							<div>
 								<label
@@ -207,9 +242,23 @@ const Contact = () => {
 
 							<button
 								type='submit'
-								className='w-full flex items-center justify-center px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-medium rounded-lg hover:from-emerald-700 hover:to-teal-700 transition-all duration-300 transform hover:scale-105 shadow-lg'>
-								<Send className='mr-2 h-5 w-5' />
-								Send Message
+								disabled={isLoading}
+								className={`w-full flex items-center justify-center px-8 py-3 font-medium rounded-lg transition-all duration-300 shadow-lg ${
+									isLoading
+										? "bg-gray-400 cursor-not-allowed"
+										: "bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-700 hover:to-teal-700 transform hover:scale-105"
+								}`}>
+								{isLoading ? (
+									<>
+										<div className='animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2'></div>
+										Sending...
+									</>
+								) : (
+									<>
+										<Send className='mr-2 h-5 w-5' />
+										Send Message
+									</>
+								)}
 							</button>
 						</form>
 					</div>
