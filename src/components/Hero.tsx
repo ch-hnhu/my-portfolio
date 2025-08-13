@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowRight, Code, Palette, Gamepad2 } from "lucide-react";
-import headshotImage from "../assets/image/headshot.png";
+import headshotImage from "./../assets/image/headshot.png";
 
 const Hero = () => {
 	return (
